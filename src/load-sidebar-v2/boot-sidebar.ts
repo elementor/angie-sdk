@@ -81,6 +81,7 @@ export const bootSidebar = async ( options: LoadSidebarV2Options ): Promise<void
 		getExternalHeaders: config.callbacks.getExternalHeaders,
 		getWebsiteContext: config.callbacks.getWebsiteContext,
 		getAnalyticsContext: config.callbacks.getAnalyticsContext,
+		getSessionToken: config.callbacks.getSessionToken,
 		instance,
 	} );
 

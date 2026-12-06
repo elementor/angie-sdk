@@ -66,6 +66,9 @@ export type HostContextProvider = () =>
 	| Record<string, unknown>
 	| Promise<Record<string, unknown>>;
 
+/** Returns a raw Angie session JWT from the host's own backend (which calls POST /api/session). */
+export type SessionTokenCallback = () => Promise<string>;
+
 export type CallbacksConfig = {
 	onClose?: () => void;
 	/** Sidebar only. Floating chat uses `onClose`. */
@@ -73,6 +76,7 @@ export type CallbacksConfig = {
 	getExternalHeaders?: ExternalHeadersCallback;
 	getWebsiteContext?: HostContextProvider;
 	getAnalyticsContext?: HostContextProvider;
+	getSessionToken?: SessionTokenCallback;
 };
 
 export type LoadSidebarV2Options = {

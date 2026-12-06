@@ -4,6 +4,7 @@ import type { ExternalHeadersCallback } from './config';
 import {
 	GET_ANALYTICS_CONTEXT_MESSAGE_TYPE,
 	GET_EXTERNAL_HEADERS_MESSAGE_TYPE,
+	GET_SESSION_TOKEN_MESSAGE_TYPE,
 	GET_WEBSITE_CONTEXT_MESSAGE_TYPE,
 	initHostApiBridge,
 	resetHostApiBridgeForTests,
@@ -239,6 +240,50 @@ describe( 'load-sidebar-v2/host-api-bridge', () => {
 		expect( port.postMessage ).toHaveBeenCalledWith( {
 			status: 'error',
 			payload: { message: 'Token unavailable' },
+		} );
+	} );
+
+	it( 'should reply with the host session token when getSessionToken is set', async () => {
+		// Arrange
+		initHostApiBridge( {
+			iframeOrigin: IFRAME_ORIGIN,
+			getSessionToken: async () => 'session-jwt',
+			instance: appState,
+		} );
+		const port = createMockPort();
+
+		// Act
+		window.dispatchEvent( new MessageEvent( 'message', {
+			data: { type: GET_SESSION_TOKEN_MESSAGE_TYPE },
+			origin: IFRAME_ORIGIN,
+			ports: [ port as unknown as MessagePort ],
+		} ) );
+		await flushAsync();
+
+		// Assert
+		expect( port.postMessage ).toHaveBeenCalledWith( {
+			status: 'success',
+			payload: { token: 'session-jwt' },
+		} );
+	} );
+
+	it( 'should reply with an error when getSessionToken is not set', async () => {
+		// Arrange
+		initHostApiBridge( { iframeOrigin: IFRAME_ORIGIN, instance: appState } );
+		const port = createMockPort();
+
+		// Act
+		window.dispatchEvent( new MessageEvent( 'message', {
+			data: { type: GET_SESSION_TOKEN_MESSAGE_TYPE },
+			origin: IFRAME_ORIGIN,
+			ports: [ port as unknown as MessagePort ],
+		} ) );
+		await flushAsync();
+
+		// Assert
+		expect( port.postMessage ).toHaveBeenCalledWith( {
+			status: 'error',
+			payload: { message: 'callbacks.getSessionToken is not set' },
 		} );
 	} );
 

@@ -170,6 +170,29 @@ describe( 'load-sidebar-v2/resolve-config', () => {
 		expect( config.callbacks.getExternalHeaders ).toBe( getExternalHeaders );
 	} );
 
+	it( 'should add authMode=session to the iframe path when getSessionToken is set', () => {
+		// Arrange
+		const getSessionToken = jest.fn<() => Promise<string>>();
+
+		// Act
+		const config = resolveConfig(
+			{ callbacks: { getSessionToken }, iframe: { path: 'angie/embedded?x=1' } },
+			DEFAULT_ENV,
+		);
+
+		// Assert
+		expect( config.callbacks.getSessionToken ).toBe( getSessionToken );
+		expect( config.iframe.path ).toBe( 'angie/embedded?x=1&authMode=session' );
+	} );
+
+	it( 'should keep the iframe path when getSessionToken is not set', () => {
+		// Act
+		const config = resolveConfig( { iframe: { path: 'angie/embedded' } }, DEFAULT_ENV );
+
+		// Assert
+		expect( config.iframe.path ).toBe( 'angie/embedded' );
+	} );
+
 	it( 'should apply env-detected RTL and theme to iframe', () => {
 		const config = resolveConfig(
 			{ host: { appId: 'editor-lite' } },
