@@ -1,7 +1,7 @@
 import { sendErrorMessage, sendSuccessMessage } from '../utils';
 import { HostLocalStorageEventType } from '../types';
 import type { AppState } from '../config';
-import type { ExternalHeadersCallback, HostConfig, HostContextProvider } from './config';
+import type { ExternalHeadersCallback, HostConfig, HostContextProvider, SessionTokenCallback } from './config';
 
 export const GET_EXTERNAL_HEADERS_MESSAGE_TYPE = 'GET_EXTERNAL_HEADERS';
 
@@ -9,12 +9,15 @@ export const GET_WEBSITE_CONTEXT_MESSAGE_TYPE = 'angie/context/get-website-conte
 
 export const GET_ANALYTICS_CONTEXT_MESSAGE_TYPE = 'angie/context/get-analytics-context';
 
+export const GET_SESSION_TOKEN_MESSAGE_TYPE = 'angie/auth/get-session-token';
+
 type InitHostApiBridgeArgs = {
 	iframeOrigin: string;
 	host?: HostConfig;
 	getExternalHeaders?: ExternalHeadersCallback;
 	getWebsiteContext?: HostContextProvider;
 	getAnalyticsContext?: HostContextProvider;
+	getSessionToken?: SessionTokenCallback;
 	instance: AppState;
 };
 
@@ -104,6 +107,22 @@ const handleGetExternalHeaders = async (
 	}
 };
 
+const handleGetSessionToken = async (
+	port: MessagePort,
+	getSessionToken?: SessionTokenCallback,
+): Promise<void> => {
+	try {
+		if ( ! getSessionToken ) {
+			throw new Error( 'callbacks.getSessionToken is not set' );
+		}
+		sendSuccessMessage( port, { token: await getSessionToken() } );
+	} catch ( error ) {
+		sendErrorMessage( port, {
+			message: error instanceof Error ? error.message : String( error ),
+		} );
+	}
+};
+
 // When `host.instanceId` is set, iframe logical keys become `key::__angie::instanceId`.
 // GET falls back to the unprefixed key once for single-widget hosts upgrading in place.
 const SCOPED_STORAGE_DELIMITER = '::__angie::';
@@ -157,6 +176,14 @@ const handleHostApiMessage = async ( event: MessageEvent ): Promise<void> => {
 				return;
 			}
 			await handleGetExternalHeaders( port, bridgeConfig.getExternalHeaders );
+			break;
+		}
+
+		case GET_SESSION_TOKEN_MESSAGE_TYPE: {
+			if ( ! port ) {
+				return;
+			}
+			await handleGetSessionToken( port, bridgeConfig.getSessionToken );
 			break;
 		}
 

@@ -22,6 +22,10 @@ export const shouldBoot = ( config: ResolvedConfigV2, env: Env ): boolean => {
 	return true;
 };
 
+// The iframe reads `authMode=session` on its first render, so it skips the login screen and asks the host for a token.
+const withSessionAuthMode = ( path: string, enabled: boolean ): string =>
+	enabled ? `${ path }${ path.includes( '?' ) ? '&' : '?' }authMode=session` : path;
+
 export const resolveConfig = ( options: LoadSidebarV2Options, env: Env ): ResolvedConfigV2 => {
 	const host = options.host ?? {};
 	const boot = options.boot ?? {};
@@ -59,7 +63,7 @@ export const resolveConfig = ( options: LoadSidebarV2Options, env: Env ): Resolv
 		},
 		iframe: {
 			origin: iframe.origin?.trim() || DEFAULTS.iframe.origin,
-			path: iframe.path?.trim() || DEFAULTS.iframe.path,
+			path: withSessionAuthMode( iframe.path?.trim() || DEFAULTS.iframe.path, !! callbacks.getSessionToken ),
 			uiTheme: iframe.uiTheme ?? env.browserUiTheme,
 			isRTL: iframe.isRTL ?? env.isRTL,
 			allowMobile: iframe.allowMobile ?? DEFAULTS.iframe.allowMobile,
@@ -70,6 +74,7 @@ export const resolveConfig = ( options: LoadSidebarV2Options, env: Env ): Resolv
 			getExternalHeaders: callbacks.getExternalHeaders,
 			getWebsiteContext: callbacks.getWebsiteContext,
 			getAnalyticsContext: callbacks.getAnalyticsContext,
+			getSessionToken: callbacks.getSessionToken,
 		},
 		widgetConfig: resolveWidgetConfig( layout, options.widgetConfig ),
 	};

@@ -72,7 +72,7 @@ Each layout applies [presets](./presets/) (defaults for `persistOpenState`, `res
 | `boot` | `allowInIframe` — skip boot when the host page is itself in an iframe (default `false`) |
 | `container` | DOM container id, `layout`, `styleTheme` (`'wordpress'` injects WP admin-bar CSS), `create`, `skipDefaultCss` (sidebar only), resize/persist flags, chat toggle button |
 | `iframe` | Angie origin, path (`angie/embedded`), `uiTheme`, `isRTL`, `allowMobile` — mount the iframe on narrow screens (`screen.availWidth` <= 768), which are skipped by default (default `false`) |
-| `callbacks` | `onClose`, `onToggle` (sidebar only), `getExternalHeaders`, `getWebsiteContext`, `getAnalyticsContext` (see [message ownership](#message-ownership)) |
+| `callbacks` | `onClose`, `onToggle` (sidebar only), `getExternalHeaders`, `getWebsiteContext`, `getAnalyticsContext`, `getSessionToken` (see [message ownership](#message-ownership) and [session tokens](#session-tokens-angie-apps)) |
 | `widgetConfig` | Embedded UI copy, feature toggles, MCP focus, close behavior — see [widgetConfig guide](./widget-config.md) |
 
 Embedded config uses `configVersion: 2` (`LOAD_SIDEBAR_V2_CONFIG_VERSION`).
@@ -219,6 +219,7 @@ Full reference: [Hash Parameter Method](../../README.md#hash-parameter-method).
 [`host-api-bridge.ts`](./host-api-bridge.ts) listens for messages from the Angie iframe (origin-checked) and responds on a `MessagePort`:
 
 - `GET_EXTERNAL_HEADERS` — `callbacks.getExternalHeaders()`
+- `angie/auth/get-session-token` — `callbacks.getSessionToken()`, replied as `{ token }`
 - `angie/context/get-website-context` — `callbacks.getWebsiteContext()`, else host + document metadata
 - `angie/context/get-analytics-context` — `callbacks.getAnalyticsContext()`, else screen path + `host.analytics`
 - Host localStorage get/set (V2 only; V1 uses [`localStorage.ts`](../localStorage.ts)). With `host.instanceId`, keys are scoped per widget (`logicalKey::__angie::<id>`); omit it for legacy unprefixed keys on a single widget.
@@ -233,10 +234,29 @@ types — it races the bridge and usually loses the payload the host meant to se
 | Static website/analytics fields | `host.website` / `host.analytics` |
 | Per-request context | `callbacks.getWebsiteContext` / `getAnalyticsContext` |
 | Auth headers | `callbacks.getExternalHeaders` |
+| Angie App end-user session | `callbacks.getSessionToken` |
 | App id (`NG-...` or a host id like `wordpress`) | `new AngieMcpSdk({ appId })` → iframe URL `?appId=` → every chat request (not `host.appId`, which is deprecated) |
 | Host localStorage | Bridge (do not add a get/set listener) |
 
 Providers may be async. A throw becomes an error reply.
+
+### Session tokens (Angie Apps)
+
+Your own users chat as your App, paid by the App owner, without an Elementor login. `loadSidebarV2` only.
+
+```ts
+new AngieMcpSdk( { appId: 'NG-...' } ).loadSidebarV2( {
+	callbacks: {
+		// Your backend calls POST /api/session with your angie_sk_ key and returns { token }.
+		getSessionToken: async () => ( await ( await fetch( '/my-backend/angie-token' ) ).json() ).token,
+	},
+} );
+```
+
+- Keep the `angie_sk_` key on your server. Never send it to the page.
+- The iframe asks for a token on start, when less than 5 minutes are left, and once more when Angie rejects one, so return a fresh one each time.
+- The SDK adds `authMode=session` to the iframe path, so no login screen shows.
+- When the signed-in user on your page changes, remount the sidebar.
 
 ### Host-owned container and styling
 
