@@ -146,6 +146,18 @@ describe('RegistrationQueue', () => {
       expect(queue.getAll().every(reg => reg.status === 'registered')).toBe(true);
     });
 
+    it('should keep a registration pending when the processor resolves false', async () => {
+      // Arrange
+      const registration = queue.add({ ...mockConfig, name: 'server1' });
+      const processor = jest.fn(async () => false);
+
+      // Act
+      await queue.processQueue(processor);
+
+      // Assert
+      expect(registration.status).toBe('pending');
+    });
+
     it('should handle processor errors gracefully', async () => {
       // Arrange
       const config1 = { ...mockConfig, name: 'server1' };

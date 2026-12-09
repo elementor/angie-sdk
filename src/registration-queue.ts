@@ -43,7 +43,7 @@ export class RegistrationQueue {
     }
   }
 
-  public async processQueue(processor: (registration: ServerRegistration) => Promise<void>): Promise<void> {
+  public async processQueue(processor: (registration: ServerRegistration) => Promise<boolean | void>): Promise<void> {
     if (this.isProcessing) {
       queueLogger.log('Already processing queue');
       return;
@@ -57,8 +57,10 @@ export class RegistrationQueue {
     try {
       for (const registration of pendingRegistrations) {
         try {
-          await processor(registration);
-          this.updateStatus(registration.id, 'registered');
+          const isRegistered = await processor(registration);
+          if (isRegistered !== false) {
+            this.updateStatus(registration.id, 'registered');
+          }
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : String(error);
           this.updateStatus(registration.id, 'failed', errorMessage);

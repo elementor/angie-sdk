@@ -4,7 +4,7 @@ import { bindAngieTriggerChannel, resetTriggerChannelsForTests } from './sdk';
 import { appState } from './config';
 import * as instanceRegistry from './instance-registry';
 import type { AngieServerConfig, ServerRegistration, AngieDetectionResult, ClientCreationResponse } from './types';
-import { AngieServerType, MessageEventType } from './types';
+import { AngieServerType, CLIENT_CREATION_UNAUTHENTICATED_ERROR, MessageEventType } from './types';
 
 // Mock dependencies
 jest.mock('./angie-detector');
@@ -162,6 +162,27 @@ describe('AngieMcpSdk', () => {
       expect(mockRegistrationQueue.add).toHaveBeenCalledWith(mockServerConfig);
       expect(mockClientManager.requestClientCreation).toHaveBeenCalled();
       expect(mockRegistrationQueue.updateStatus).toHaveBeenCalledWith('reg_123', 'registered');
+    });
+
+    it('should keep the server pending when Angie is signed out', async () => {
+      // Arrange
+      mockAngieDetector.isReady.mockReturnValue(true);
+      mockRegistrationQueue.add.mockReturnValue({
+        id: 'reg_123',
+        config: mockServerConfig,
+        timestamp: Date.now(),
+        status: 'pending',
+      });
+      mockClientManager.requestClientCreation.mockResolvedValue({
+        success: true,
+        data: { success: false, error: CLIENT_CREATION_UNAUTHENTICATED_ERROR },
+      });
+
+      // Act
+      await sdk.registerServer(mockServerConfig);
+
+      // Assert
+      expect(mockRegistrationQueue.updateStatus).not.toHaveBeenCalled();
     });
 
     it('should queue server when Angie is not ready', async () => {
