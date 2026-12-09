@@ -53,6 +53,7 @@ export type SignInScreenConfig = {
   title?: string;
   subtitle?: string;
   buttonText?: string;
+  autoSignIn?: boolean;
 };
 
 export type WidgetConfig = {
