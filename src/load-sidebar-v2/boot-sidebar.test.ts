@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { LAYOUT_FLOATING_CHAT, LAYOUT_SIDEBAR } from './config';
+import { DISPLAY_MODE_FULL_SCREEN, LAYOUT_FLOATING_CHAT, LAYOUT_SIDEBAR } from './config';
+import { ANGIE_SIDEBAR_FULLSCREEN_CLASS } from './display-mode';
 import { bootSidebar } from './boot-sidebar';
 import { getFirstInstance, getInstanceById, resetInstancesForTests } from '../instance-registry';
 
@@ -63,6 +64,23 @@ describe( 'load-sidebar-v2/boot-sidebar', () => {
 		mockOpenEmbeddedIframe = require( './open-embedded-iframe' ).openEmbeddedIframe as jest.Mock;
 		mockSendEmbeddedConfig = require( './embedded-handshake' ).sendEmbeddedConfig as jest.Mock;
 		mockSendWidgetConfig = require( './embedded-handshake' ).sendWidgetConfig as jest.Mock;
+	} );
+
+	it( 'should expand the sidebar shell when display mode is full screen', async () => {
+		Reflect.deleteProperty( window, 'toggleAngieSidebar' );
+		document.documentElement.classList.remove( 'angie-display-fullscreen' );
+
+		await bootSidebar( {
+			container: {
+				layout: LAYOUT_SIDEBAR,
+				displayMode: DISPLAY_MODE_FULL_SCREEN,
+			},
+		} );
+
+		const container = document.getElementById( 'angie-sidebar-container' );
+		expect( container?.classList.contains( ANGIE_SIDEBAR_FULLSCREEN_CLASS ) ).toBe( true );
+		expect( document.documentElement.classList.contains( 'angie-display-fullscreen' ) ).toBe( true );
+		expect( document.body.classList.contains( 'angie-sidebar-active' ) ).toBe( true );
 	} );
 
 	it( 'should boot sidebar shell, iframe, and embedded config', async () => {

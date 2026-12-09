@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { LAYOUT_FLOATING_CHAT, LAYOUT_SIDEBAR } from './config';
+import { DISPLAY_MODE_FULL_SCREEN, LAYOUT_FLOATING_CHAT, LAYOUT_SIDEBAR } from './config';
 import type { Env } from './env';
 import { resolveConfig, shouldBoot } from './resolve-config';
 
@@ -82,6 +82,20 @@ describe( 'load-sidebar-v2/resolve-config', () => {
 		expect( config.container.persistOpenState ).toBe( true );
 		expect( config.container.chatToggleButton.enabled ).toBe( false );
 		expect( config.widgetConfig ).toEqual( { closeButton: 'collapse' } );
+	} );
+
+	it( 'should keep full screen and drop any other display mode', () => {
+		const fullScreen = resolveConfig(
+			{ container: { displayMode: DISPLAY_MODE_FULL_SCREEN } },
+			DEFAULT_ENV,
+		);
+		const dropped = resolveConfig(
+			{ container: { displayMode: 'wide' as never } },
+			DEFAULT_ENV,
+		);
+
+		expect( fullScreen.container.displayMode ).toBe( DISPLAY_MODE_FULL_SCREEN );
+		expect( dropped.container.displayMode ).toBeUndefined();
 	} );
 
 	it( 'should apply container overrides', () => {

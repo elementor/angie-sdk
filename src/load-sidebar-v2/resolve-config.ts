@@ -1,6 +1,7 @@
 import { DEFAULT_CONTAINER_ID, DEFAULTS } from './defaults';
 import type { Env } from './env';
 import {
+	DISPLAY_MODE_FULL_SCREEN,
 	LAYOUT_FLOATING_CHAT,
 	type LoadSidebarV2Layout,
 	type LoadSidebarV2Options,
@@ -51,6 +52,7 @@ export const resolveConfig = ( options: LoadSidebarV2Options, env: Env ): Resolv
 		container: {
 			id: container.id?.trim() || DEFAULT_CONTAINER_ID,
 			layout,
+			displayMode: container.displayMode === DISPLAY_MODE_FULL_SCREEN ? container.displayMode : undefined,
 			styleTheme: container.styleTheme ?? layoutDefaults.styleTheme,
 			create: container.create ?? layoutDefaults.create,
 			skipDefaultCss: container.skipDefaultCss ?? layoutDefaults.skipDefaultCss,

@@ -447,7 +447,8 @@ code {
 }
 
 /* Host toggle button (not injected by the SDK) */
-#demo-toggle {
+#demo-toggle,
+#demo-fullscreen {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.45rem;
@@ -465,11 +466,13 @@ code {
 	transition: filter 0.15s ease, transform 0.15s ease;
 }
 
-#demo-toggle:hover {
+#demo-toggle:hover,
+#demo-fullscreen:hover {
 	filter: brightness(1.05);
 }
 
-#demo-toggle:active {
+#demo-toggle:active,
+#demo-fullscreen:active {
 	transform: translateY(1px);
 }
 

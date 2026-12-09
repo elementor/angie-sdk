@@ -1,4 +1,4 @@
-import { AngieMcpSdk, LAYOUT_SIDEBAR } from '../../dist/index.js';
+import { AngieMcpSdk, DISPLAY_MODE_FULL_SCREEN, LAYOUT_SIDEBAR } from '../../dist/index.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 const DEMO_SERVER_NAME = 'demo-product-editor';
@@ -29,6 +29,11 @@ const appId = new URLSearchParams( window.location.search ).get( 'appId' ) || un
 const sdk = new AngieMcpSdk( { appId } );
 
 const toggle = document.getElementById( 'demo-toggle' );
+const fullscreen = document.getElementById( 'demo-fullscreen' );
+
+fullscreen?.addEventListener( 'click', () => {
+	sdk.setDisplayMode( DISPLAY_MODE_FULL_SCREEN );
+} );
 
 toggle?.addEventListener( 'click', async () => {
 	const isOpening = toggle.getAttribute( 'aria-expanded' ) !== 'true';

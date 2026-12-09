@@ -8,6 +8,10 @@ export const LAYOUT_FLOATING_CHAT = 'floatingChat' as const;
 
 export type LoadSidebarV2Layout = typeof LAYOUT_SIDEBAR | typeof LAYOUT_FLOATING_CHAT;
 
+export const DISPLAY_MODE_FULL_SCREEN = 'fullScreen' as const;
+
+export type AngieDisplayMode = typeof DISPLAY_MODE_FULL_SCREEN;
+
 export type LoadSidebarV2ContainerStyleTheme = 'wordpress' | '';
 
 export type HostConfig = {
@@ -32,6 +36,7 @@ export type BootOptions = Partial<BootConfig>;
 export type ContainerConfig = {
 	id: string;
 	layout: LoadSidebarV2Layout;
+	displayMode?: AngieDisplayMode;
 	styleTheme: LoadSidebarV2ContainerStyleTheme;
 	/** `false`: wait for a host-rendered element with this id. */
 	create: boolean;
