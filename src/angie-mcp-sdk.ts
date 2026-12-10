@@ -16,7 +16,7 @@ import { bootSidebar } from './load-sidebar-v2/boot-sidebar';
 import { triggerAngieOnInstance } from './sdk';
 import type { AngieDisplayMode, LoadSidebarV2Options } from './load-sidebar-v2/config';
 import { setAngieDisplayMode } from './load-sidebar-v2/display-mode';
-import { AngieLocalServerConfig, AngieLocalServerTransport, AngieRemoteServerConfig, AngieServerConfig, AngieServerType, MessageEventType, ServerRegistration, AngieTriggerRequest, AngieTriggerResponse, PromptSuggestion } from './types';
+import { AngieLocalServerConfig, AngieLocalServerTransport, AngieRemoteServerConfig, AngieServerConfig, AngieServerType, CLIENT_CREATION_UNAUTHENTICATED_ERROR, ClientCreationResponse, MessageEventType, ServerRegistration, AngieTriggerRequest, AngieTriggerResponse, PromptSuggestion } from './types';
 
 export { DEFAULT_CONTAINER_ID } from './config';
 
@@ -239,7 +239,7 @@ export class AngieMcpSdk {
     try {
       await this.registrationQueue.processQueue(async (registration) => {
         this.logger.log(`processQueue callback called for "${registration.config.name}"`);
-        await this.processRegistration(registration);
+        return this.processRegistration(registration);
       });
       
       this.isInitialized = true;
@@ -249,7 +249,15 @@ export class AngieMcpSdk {
     }
   }
 
-  private async processRegistration(registration: ServerRegistration): Promise<void> {
+  private isUnauthenticatedResponse(response: ClientCreationResponse | undefined): boolean {
+    // The host relay wraps the iframe reply in `data`; direct replies are not wrapped.
+    const reply = response?.data ?? response;
+    return reply?.success === false && reply.error === CLIENT_CREATION_UNAUTHENTICATED_ERROR;
+  }
+
+  // Resolves false when Angie is signed out: the registration stays pending, and Angie's
+  // refresh ping after sign-in sends it again.
+  private async processRegistration(registration: ServerRegistration): Promise<boolean> {
     this.logger.log(`Processing registration for server "${registration.config.name}" (ID: ${registration.id})`);
     
     try {
@@ -259,8 +267,15 @@ export class AngieMcpSdk {
         ...registration,
         instanceId: this.instanceId
       };
-      await this.clientManager.requestClientCreation(registrationWithInstance);
+      const response = await this.clientManager.requestClientCreation(registrationWithInstance);
+
+      if (this.isUnauthenticatedResponse(response)) {
+        this.logger.log(`Angie is signed out, keeping server "${registration.config.name}" pending until sign-in`);
+        return false;
+      }
+
       this.logger.log(`Successfully registered server "${registration.config.name}"`);
+      return true;
     } catch (error) {
       this.logger.error(`Failed to register server "${registration.config.name}":`, error);
       throw error;
@@ -315,9 +330,10 @@ export class AngieMcpSdk {
 
     if (this.angieDetector.isReady()) {
       try {
-        await this.processRegistration(registration);
-        this.registrationQueue.updateStatus(registration.id, 'registered');
-        this.logger.log(`Server "${config.name}" registered successfully`);
+        if (await this.processRegistration(registration)) {
+          this.registrationQueue.updateStatus(registration.id, 'registered');
+          this.logger.log(`Server "${config.name}" registered successfully`);
+        }
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
         this.registrationQueue.updateStatus(registration.id, 'failed', errorMessage);

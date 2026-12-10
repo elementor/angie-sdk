@@ -93,10 +93,13 @@ export interface ClientCreationRequest {
   };
 }
 
+export const CLIENT_CREATION_UNAUTHENTICATED_ERROR = 'unauthenticated';
+
 export interface ClientCreationResponse {
   success: boolean;
   clientId?: string;
   error?: string;
+  data?: ClientCreationResponse;
 }
 
 export interface ContextAttachment {
