@@ -127,6 +127,9 @@ describe( 'load-sidebar-v2/display-mode', () => {
 		expect( iframe.style.maxWidth ).toBe( '992px' );
 		expect( iframe.style.margin ).toBe( '0px auto' );
 		expect( iframe.style.display ).toBe( 'block' );
+		expect( iframe.style.clipPath ).toBe( 'inset(0 1px 0 0)' );
+		expect( iframe.style.border ).toBe( '0px' );
+		expect( iframe.style.boxShadow ).toBe( 'none' );
 		expect( latestTriggerPort().postMessage ).toHaveBeenCalledWith(
 			expect.objectContaining( {
 				type: MessageEventType.SDK_SET_DISPLAY_MODE,
@@ -136,9 +139,15 @@ describe( 'load-sidebar-v2/display-mode', () => {
 
 		expect( setAngieDisplayMode( instance, DISPLAY_MODE_FULL_SCREEN ) ).toBe( true );
 		expect( iframe.style.maxWidth ).toBe( '' );
+		expect( iframe.style.clipPath ).toBe( 'inset(0 1px 0 0)' );
 		expect( container.style.position ).toBe( 'absolute' );
 		expect( container.style.top ).toBe( '4rem' );
 		expect( container.classList.contains( ANGIE_SIDEBAR_FULLSCREEN_CLASS ) ).toBe( true );
+
+		document.documentElement.dir = 'rtl';
+		expect( setAngieDisplayMode( instance, DISPLAY_MODE_FULL_CONTAINER ) ).toBe( true );
+		expect( iframe.style.clipPath ).toBe( 'inset(0 0 0 1px)' );
+		document.documentElement.dir = '';
 	} );
 
 	it( 'should return a full container chat to the side panel', () => {
@@ -167,6 +176,7 @@ describe( 'load-sidebar-v2/display-mode', () => {
 		expect( container?.style.width ).toBe( '' );
 		expect( iframe.style.maxWidth ).toBe( '' );
 		expect( iframe.style.margin ).toBe( '' );
+		expect( iframe.style.clipPath ).toBe( '' );
 		expect( latestTriggerPort().postMessage ).toHaveBeenCalledWith(
 			expect.objectContaining( {
 				payload: { displayMode: DISPLAY_MODE_SIDE_PANEL },
