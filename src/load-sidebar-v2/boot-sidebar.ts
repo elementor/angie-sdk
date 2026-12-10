@@ -1,11 +1,10 @@
 import { ensureSidebarContainer } from './container';
 import {
 	buildHostEmbeddedConfigPayload,
-	DISPLAY_MODE_FULL_SCREEN,
 	LAYOUT_SIDEBAR,
 	type LoadSidebarV2Options,
 } from './config';
-import { applyFullScreenDisplay } from './display-mode';
+import { rememberContentMaxWidth, setAngieDisplayMode } from './display-mode';
 import { DEFAULT_CHAT_TOGGLE_BUTTON_SELECTOR } from './defaults';
 import { sendEmbeddedConfig, sendWidgetConfig } from './embedded-handshake';
 import { readEnv } from './env';
@@ -120,7 +119,9 @@ export const bootSidebar = async ( options: LoadSidebarV2Options ): Promise<void
 		sendWidgetConfig( config.widgetConfig, instance );
 	}
 
-	if ( config.container.displayMode === DISPLAY_MODE_FULL_SCREEN ) {
-		applyFullScreenDisplay( instance );
+	rememberContentMaxWidth( instance, config.container.contentMaxWidth );
+
+	if ( config.container.displayMode ) {
+		setAngieDisplayMode( instance, config.container.displayMode );
 	}
 };
