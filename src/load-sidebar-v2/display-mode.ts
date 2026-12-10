@@ -59,25 +59,12 @@ const iframeOf = ( instance: AppState ): HTMLIFrameElement | null => {
 	return found instanceof HTMLIFrameElement ? found : null;
 };
 
-// The chat paints its own inline-end line inside the frame. A host stylesheet cannot reach it.
-const inlineEndClip = (): string => {
-	const root = document.documentElement;
-	const direction = root.dir || getComputedStyle( root ).direction;
-	return direction === 'rtl' ? 'inset(0 0 0 1px)' : 'inset(0 1px 0 0)';
-};
-
 const applyIframeColumn = ( instance: AppState, displayMode: AngieDisplayMode ): void => {
 	const iframe = iframeOf( instance );
 
 	if ( ! iframe ) {
 		return;
 	}
-
-	const blend = displayMode === DISPLAY_MODE_FULL_CONTAINER || displayMode === DISPLAY_MODE_FULL_SCREEN;
-	iframe.style.clipPath = blend ? inlineEndClip() : '';
-	iframe.style.border = '0';
-	iframe.style.outline = 'none';
-	iframe.style.boxShadow = 'none';
 
 	if ( displayMode !== DISPLAY_MODE_FULL_CONTAINER ) {
 		iframe.style.maxWidth = '';
