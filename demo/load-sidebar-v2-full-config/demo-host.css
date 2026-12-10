@@ -569,6 +569,11 @@ body.angie-sidebar-active #angie-sidebar-container {
 	}
 }
 
+html.host-content-area body.angie-sidebar-active {
+	padding-inline-start: 0 !important;
+	padding-inline-end: 0 !important;
+}
+
 html.host-content-area .demo-app-header {
 	height: 64px;
 	box-sizing: border-box;
