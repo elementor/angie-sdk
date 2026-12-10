@@ -1,4 +1,4 @@
-import { AngieMcpSdk, LAYOUT_SIDEBAR } from '../../dist/index.js';
+import { AngieMcpSdk, DISPLAY_MODE_FULL_CONTAINER, DISPLAY_MODE_FULL_SCREEN, DISPLAY_MODE_SIDE_PANEL, LAYOUT_SIDEBAR } from '../../dist/index.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 const DEMO_SERVER_NAME = 'demo-product-editor';
@@ -29,6 +29,28 @@ const appId = new URLSearchParams( window.location.search ).get( 'appId' ) || un
 const sdk = new AngieMcpSdk( { appId } );
 
 const toggle = document.getElementById( 'demo-toggle' );
+const fullscreen = document.getElementById( 'demo-fullscreen' );
+const contentArea = document.getElementById( 'demo-content-area' );
+const sidePanel = document.getElementById( 'demo-side-panel' );
+
+const setHostContentArea = ( enabled ) => {
+	document.documentElement.classList.toggle( 'host-content-area', enabled );
+};
+
+fullscreen?.addEventListener( 'click', () => {
+	setHostContentArea( false );
+	sdk.setDisplayMode( DISPLAY_MODE_FULL_SCREEN );
+} );
+
+contentArea?.addEventListener( 'click', () => {
+	setHostContentArea( true );
+	sdk.setDisplayMode( DISPLAY_MODE_FULL_CONTAINER );
+} );
+
+sidePanel?.addEventListener( 'click', () => {
+	setHostContentArea( false );
+	sdk.setDisplayMode( DISPLAY_MODE_SIDE_PANEL );
+} );
 
 toggle?.addEventListener( 'click', async () => {
 	const isOpening = toggle.getAttribute( 'aria-expanded' ) !== 'true';
@@ -53,6 +75,7 @@ sdk.loadSidebarV2( {
 	container: {
 		// Default id angie-sidebar-container — matches SDK sidebar.css; override in demo-host.css
 		layout: LAYOUT_SIDEBAR,
+		contentMaxWidth: 992,
 		styleTheme: 'wordpress',
 		persistOpenState: true,
 		resizable: true,

@@ -14,7 +14,8 @@ import { generateInstanceId } from './utils';
 import { getAngieIframe, getAngieIframeOrigin } from './angie-iframe-utils';
 import { bootSidebar } from './load-sidebar-v2/boot-sidebar';
 import { triggerAngieOnInstance } from './sdk';
-import type { LoadSidebarV2Options } from './load-sidebar-v2/config';
+import type { AngieDisplayMode, LoadSidebarV2Options } from './load-sidebar-v2/config';
+import { setAngieDisplayMode } from './load-sidebar-v2/display-mode';
 import { AngieLocalServerConfig, AngieLocalServerTransport, AngieRemoteServerConfig, AngieServerConfig, AngieServerType, CLIENT_CREATION_UNAUTHENTICATED_ERROR, ClientCreationResponse, MessageEventType, ServerRegistration, AngieTriggerRequest, AngieTriggerResponse, PromptSuggestion } from './types';
 
 export { DEFAULT_CONTAINER_ID } from './config';
@@ -408,7 +409,11 @@ export class AngieMcpSdk {
     } );
   }
 
-  
+  public setDisplayMode( displayMode: AngieDisplayMode ): boolean {
+    const instance = getInstanceById( this.instanceId ) ?? appState;
+    return setAngieDisplayMode( instance, displayMode );
+  }
+
   public destroy(): void {
     this.registrationQueue.clear();
     this.logger.log('SDK destroyed');
