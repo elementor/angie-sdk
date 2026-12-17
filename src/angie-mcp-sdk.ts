@@ -56,6 +56,7 @@ export type SignInScreenConfig = {
 };
 
 export type WidgetConfig = {
+  brandName?: string;
   title?: string;
   subtitle?: string;
   suggestions?: { items: PromptSuggestion[] };
