@@ -1,6 +1,9 @@
 import { DEFAULT_CONTAINER_ID, DEFAULTS } from './defaults';
 import type { Env } from './env';
 import {
+	DISPLAY_MODE_FULL_CONTAINER,
+	DISPLAY_MODE_FULL_SCREEN,
+	DISPLAY_MODE_SIDE_PANEL,
 	LAYOUT_FLOATING_CHAT,
 	type LoadSidebarV2Layout,
 	type LoadSidebarV2Options,
@@ -9,6 +12,23 @@ import {
 import { FLOATING_CHAT_PRESET_DEFAULTS } from './presets/floating-chat';
 import { SIDEBAR_PRESET_DEFAULTS } from './presets/sidebar';
 import { resolveWidgetConfig } from './widget-config';
+
+const normalizeContentMaxWidth = ( value: unknown ): number | string | undefined => {
+	if ( typeof value === 'number' && Number.isFinite( value ) && value >= 0 ) {
+		return value;
+	}
+
+	if ( typeof value === 'string' && value.trim() ) {
+		return value.trim();
+	}
+
+	return undefined;
+};
+
+const isAllowedDisplayMode = ( value: unknown ): value is ResolvedConfigV2[ 'container' ][ 'displayMode' ] =>
+	value === DISPLAY_MODE_FULL_SCREEN
+	|| value === DISPLAY_MODE_FULL_CONTAINER
+	|| value === DISPLAY_MODE_SIDE_PANEL;
 
 const getLayoutDefaults = ( layout: LoadSidebarV2Layout ) => (
 	layout === LAYOUT_FLOATING_CHAT ? FLOATING_CHAT_PRESET_DEFAULTS : SIDEBAR_PRESET_DEFAULTS
@@ -51,6 +71,8 @@ export const resolveConfig = ( options: LoadSidebarV2Options, env: Env ): Resolv
 		container: {
 			id: container.id?.trim() || DEFAULT_CONTAINER_ID,
 			layout,
+			displayMode: isAllowedDisplayMode( container.displayMode ) ? container.displayMode : undefined,
+			contentMaxWidth: normalizeContentMaxWidth( container.contentMaxWidth ),
 			styleTheme: container.styleTheme ?? layoutDefaults.styleTheme,
 			create: container.create ?? layoutDefaults.create,
 			skipDefaultCss: container.skipDefaultCss ?? layoutDefaults.skipDefaultCss,
