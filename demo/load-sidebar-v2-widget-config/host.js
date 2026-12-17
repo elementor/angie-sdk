@@ -101,6 +101,7 @@ const buildSandboxWidgetConfig = () => ( {
 	quotaBanner: { enabled: true },
 	userProfileMenu: { enabled: true },
 	topBar: { enabled: false },
+	brandName: 'Elementor AI',
 	signInScreen: {
 		title: 'Sign in to continue',
 		subtitle: 'Log in to your demo store account to keep chatting.',

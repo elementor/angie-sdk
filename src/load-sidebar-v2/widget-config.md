@@ -58,6 +58,7 @@ All fields are optional. Omitted fields use Angie embedded-app defaults.
 
 | Field | Type | Purpose |
 |-------|------|---------|
+| `brandName` | `string` | Replaces "Angie" in the embedded UI text (e.g. "Ask Angie to…", "Angie can make mistakes"). Defaults to `Angie` |
 | `title` | `string` | Main heading in the empty chat state |
 | `subtitle` | `string` | Supporting line under the title |
 | `signInScreen` | `{ title?: string; subtitle?: string; buttonText?: string }` | Copy of the signed-out screen — see [Signed-out screen](#signed-out-screen) |
