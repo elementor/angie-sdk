@@ -4,7 +4,7 @@ import {
 	LAYOUT_SIDEBAR,
 	type LoadSidebarV2Options,
 } from './config';
-import { rememberContentMaxWidth, setAngieDisplayMode } from './display-mode';
+import { setAngieDisplayMode } from './display-mode';
 import { DEFAULT_CHAT_TOGGLE_BUTTON_SELECTOR } from './defaults';
 import { sendEmbeddedConfig, sendWidgetConfig } from './embedded-handshake';
 import { readEnv } from './env';
@@ -118,8 +118,6 @@ export const bootSidebar = async ( options: LoadSidebarV2Options ): Promise<void
 	if ( config.widgetConfig ) {
 		sendWidgetConfig( config.widgetConfig, instance );
 	}
-
-	rememberContentMaxWidth( instance, config.container.contentMaxWidth );
 
 	if ( config.container.displayMode ) {
 		setAngieDisplayMode( instance, config.container.displayMode );

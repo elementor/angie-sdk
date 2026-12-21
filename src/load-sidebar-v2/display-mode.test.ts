@@ -6,7 +6,7 @@ import { bindAngieTriggerChannel, resetTriggerChannelsForTests } from '../sdk';
 import { MessageEventType } from '../types';
 import { CHAT_WIDGET_CONTAINER_CLASS, CHAT_WIDGET_FULLSCREEN_CLASS, CHAT_WIDGET_HIDDEN_CLASS } from './chat-toggle/constants';
 import { DISPLAY_MODE_FULL_CONTAINER, DISPLAY_MODE_FULL_SCREEN, DISPLAY_MODE_SIDE_PANEL } from './config';
-import { ANGIE_DISPLAY_FULLSCREEN_CLASS, ANGIE_SIDEBAR_FULLSCREEN_CLASS, rememberContentMaxWidth, setAngieDisplayMode } from './display-mode';
+import { ANGIE_DISPLAY_FULLSCREEN_CLASS, ANGIE_SIDEBAR_FULLSCREEN_CLASS, setAngieDisplayMode } from './display-mode';
 
 const ANGIE_ORIGIN = 'https://angie.elementor.com';
 
@@ -108,8 +108,6 @@ describe( 'load-sidebar-v2/display-mode', () => {
 		container.style.zIndex = '2';
 		const iframe = document.createElement( 'iframe' );
 		container.appendChild( iframe );
-		instance.iframe = iframe;
-		rememberContentMaxWidth( instance, 992 );
 		attachIframe( instance );
 		instance.iframe = iframe;
 		bindAngieTriggerChannel( instance );
@@ -124,9 +122,9 @@ describe( 'load-sidebar-v2/display-mode', () => {
 		expect( container.style.zIndex ).toBe( '2' );
 		expect( container.classList.contains( ANGIE_SIDEBAR_FULLSCREEN_CLASS ) ).toBe( false );
 		expect( document.documentElement.classList.contains( ANGIE_DISPLAY_FULLSCREEN_CLASS ) ).toBe( false );
-		expect( iframe.style.maxWidth ).toBe( '992px' );
-		expect( iframe.style.margin ).toBe( '0px auto' );
-		expect( iframe.style.display ).toBe( 'block' );
+		expect( iframe.style.maxWidth ).toBe( '' );
+		expect( iframe.style.margin ).toBe( '' );
+		expect( iframe.style.display ).toBe( '' );
 		expect( iframe.style.clipPath ).toBe( '' );
 		expect( latestTriggerPort().postMessage ).toHaveBeenCalledWith(
 			expect.objectContaining( {
@@ -152,9 +150,6 @@ describe( 'load-sidebar-v2/display-mode', () => {
 		document.body.innerHTML = '<div id="angie-sidebar-container" class="angie-sidebar-fullscreen"></div>';
 		document.documentElement.classList.add( ANGIE_DISPLAY_FULLSCREEN_CLASS );
 		const iframe = document.createElement( 'iframe' );
-		iframe.style.maxWidth = '992px';
-		iframe.style.margin = '0 auto';
-		iframe.style.display = 'block';
 		document.getElementById( 'angie-sidebar-container' )?.appendChild( iframe );
 		attachIframe( instance );
 		instance.iframe = iframe;
@@ -169,6 +164,7 @@ describe( 'load-sidebar-v2/display-mode', () => {
 		expect( container?.style.width ).toBe( '' );
 		expect( iframe.style.maxWidth ).toBe( '' );
 		expect( iframe.style.margin ).toBe( '' );
+		expect( iframe.style.display ).toBe( '' );
 		expect( iframe.style.clipPath ).toBe( '' );
 		expect( latestTriggerPort().postMessage ).toHaveBeenCalledWith(
 			expect.objectContaining( {

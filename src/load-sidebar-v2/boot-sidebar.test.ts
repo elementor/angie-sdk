@@ -91,7 +91,6 @@ describe( 'load-sidebar-v2/boot-sidebar', () => {
 			container: {
 				layout: LAYOUT_SIDEBAR,
 				displayMode: DISPLAY_MODE_FULL_CONTAINER,
-				contentMaxWidth: 992,
 			},
 		} );
 
