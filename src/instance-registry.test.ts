@@ -89,44 +89,65 @@ describe( 'instance-registry host-to-host routing', () => {
 		expect( shouldInstanceHandle( second, 'unknown-editor-id' ) ).toBe( false );
 	} );
 
-	describe( 'unknown instanceId with active registry', () => {
-		it( 'should reject unknown instanceId when registry has instances', () => {
-			const first = createAngieInstance( SIDEBAR_ARGS );
-			const second = createAngieInstance( CHAT_ARGS );
-			first.iframe = fakeIframe();
-
-			expect( shouldInstanceHandle( first, 'unknown-id' ) ).toBe( false );
-			expect( shouldInstanceHandle( second, 'unknown-id' ) ).toBe( false );
-		} );
-
-		it( 'should reject unknown instanceId even when only one instance exists', () => {
-			const first = createAngieInstance( SIDEBAR_ARGS );
-			first.iframe = fakeIframe();
-
-			expect( shouldInstanceHandle( first, 'unknown-id' ) ).toBe( false );
-		} );
-
-		it( 'should still handle messages addressed to self', () => {
-			const first = createAngieInstance( SIDEBAR_ARGS );
-			first.iframe = fakeIframe();
-
-			expect( shouldInstanceHandle( first, 'aaaaaa' ) ).toBe( true );
-		} );
-
-		it( 'should still reject known sibling instanceId', () => {
-			const first = createAngieInstance( SIDEBAR_ARGS );
-			const second = createAngieInstance( CHAT_ARGS );
-			first.iframe = fakeIframe();
-
-			expect( shouldInstanceHandle( first, 'bbbbbb' ) ).toBe( false );
-		} );
-
-		it( 'should still handle unaddressed messages with legacy first-iframe behavior', () => {
+	describe( 'standalone client instanceId and cross-bundle siblings', () => {
+		it( 'should route standalone client instanceId to the first iframe owner', () => {
+			// Arrange
 			const first = createAngieInstance( SIDEBAR_ARGS );
 			const second = createAngieInstance( CHAT_ARGS );
 			first.iframe = fakeIframe();
 			second.iframe = fakeIframe();
 
+			// Act & Assert
+			expect( shouldInstanceHandle( first, 'standalone-plugin-id' ) ).toBe( true );
+			expect( shouldInstanceHandle( second, 'standalone-plugin-id' ) ).toBe( false );
+		} );
+
+		it( 'should route standalone client instanceId when only one sidebar instance exists', () => {
+			// Arrange
+			const first = createAngieInstance( SIDEBAR_ARGS );
+			first.iframe = fakeIframe();
+
+			// Act & Assert
+			expect( shouldInstanceHandle( first, 'standalone-plugin-id' ) ).toBe( true );
+		} );
+
+		it( 'should reject instanceId registered by another SDK bundle on the page', () => {
+			// Arrange
+			const first = createAngieInstance( SIDEBAR_ARGS );
+			first.iframe = fakeIframe();
+			( ( globalThis as Record<string, unknown> ).__ANGIE_REGISTERED_INSTANCE_IDS__ as Set<string> ).add( 'other-bundle-sidebar' );
+
+			// Act & Assert
+			expect( shouldInstanceHandle( first, 'other-bundle-sidebar' ) ).toBe( false );
+		} );
+
+		it( 'should still handle messages addressed to self', () => {
+			// Arrange
+			const first = createAngieInstance( SIDEBAR_ARGS );
+			first.iframe = fakeIframe();
+
+			// Act & Assert
+			expect( shouldInstanceHandle( first, 'aaaaaa' ) ).toBe( true );
+		} );
+
+		it( 'should still reject known sibling instanceId', () => {
+			// Arrange
+			const first = createAngieInstance( SIDEBAR_ARGS );
+			const second = createAngieInstance( CHAT_ARGS );
+			first.iframe = fakeIframe();
+
+			// Act & Assert
+			expect( shouldInstanceHandle( first, 'bbbbbb' ) ).toBe( false );
+		} );
+
+		it( 'should still handle unaddressed messages with legacy first-iframe behavior', () => {
+			// Arrange
+			const first = createAngieInstance( SIDEBAR_ARGS );
+			const second = createAngieInstance( CHAT_ARGS );
+			first.iframe = fakeIframe();
+			second.iframe = fakeIframe();
+
+			// Act & Assert
 			expect( shouldInstanceHandle( first, undefined ) ).toBe( true );
 			expect( shouldInstanceHandle( second, undefined ) ).toBe( false );
 		} );

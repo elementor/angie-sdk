@@ -10,6 +10,20 @@ export type CreateAngieInstanceArgs = Pick<AppState, 'containerId' | 'instanceId
 	layout: LoadSidebarV2Layout;
 };
 
+const GLOBAL_INSTANCE_IDS_KEY = '__ANGIE_REGISTERED_INSTANCE_IDS__';
+
+const getGlobalInstanceIds = (): Set<string> => {
+	const host = globalThis as Record<string, unknown>;
+	let ids = host[ GLOBAL_INSTANCE_IDS_KEY ];
+
+	if ( ! ( ids instanceof Set ) ) {
+		ids = new Set<string>();
+		host[ GLOBAL_INSTANCE_IDS_KEY ] = ids;
+	}
+
+	return ids as Set<string>;
+};
+
 const instances: AppState[] = [];
 
 export const createAngieInstance = ( args: CreateAngieInstanceArgs ): AppState => {
@@ -29,8 +43,13 @@ export const createAngieInstance = ( args: CreateAngieInstanceArgs ): AppState =
 	const instance = reuseSharedAppState ? Object.assign( appState, state ) : state;
 
 	instances.push( instance );
+	getGlobalInstanceIds().add( args.instanceId );
 
 	return instance;
+};
+
+export const unregisterGlobalInstanceId = ( instanceId: string ): void => {
+	getGlobalInstanceIds().delete( instanceId );
 };
 
 export const getFirstInstance = (): AppState | null => instances[ 0 ] ?? null;
@@ -70,21 +89,19 @@ export const shouldInstanceHandle = ( instance: AppState, instanceId?: string ):
 		return true;
 	}
 
-	// Known sibling: it answers for itself, even while its iframe is still booting.
-	if ( instanceId && getInstanceById( instanceId ) ) {
+	// Known sibling (same bundle or another SDK bundle on the page): it answers for itself,
+	// even while its iframe is still booting.
+	if ( instanceId && ( getInstanceById( instanceId ) || getGlobalInstanceIds().has( instanceId ) ) ) {
 		return false;
 	}
 
-	// Unknown instanceId with active registry: reject instead of falling through.
-	if ( instanceId && getInstanceById( instanceId ) === null && getInstanceCount() >= 1 ) {
-		return false;
-	}
-
-	// Missing id (old SDK) or unknown id (empty registry): one iframe owner answers.
+	// Missing id (old SDK) or standalone client SDK (random instanceId, no sidebar booted):
+	// one iframe owner answers.
 	return getFirstIframeInstance() === instance;
 };
 
 export const resetInstancesForTests = (): void => {
 	instances.length = 0;
+	getGlobalInstanceIds().clear();
 	Object.assign( appState, createDefaultAppState() );
 };

@@ -3,7 +3,7 @@ import { isTrustedIframeMessage, sendSuccessMessage } from './utils';
 import { ServerCapabilities } from '@modelcontextprotocol/sdk/types.js';
 import { AngieTriggerRequest, AngieTriggerResponse, MessageEventType } from './types';
 import { AppState } from './config';
-import { shouldInstanceHandle } from './instance-registry';
+import { shouldInstanceHandle, unregisterGlobalInstanceId } from './instance-registry';
 
 const sdkLogger = createChildLogger( 'sdk' );
 
@@ -177,6 +177,10 @@ export const unregisterSdkInstance = ( instance: AppState ): void => {
 
 	if ( index !== -1 ) {
 		routingInstances.splice( index, 1 );
+	}
+
+	if ( instance.instanceId ) {
+		unregisterGlobalInstanceId( instance.instanceId );
 	}
 
 	pendingMessages.delete( instance );
