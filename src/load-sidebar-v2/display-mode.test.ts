@@ -201,14 +201,15 @@ describe( 'load-sidebar-v2/display-mode', () => {
 
 	it( 'should expose setDisplayMode on the sdk instance', () => {
 		const sdk = new AngieMcpSdk();
-		document.body.innerHTML = '<div id="angie-sidebar-container"></div>';
+		document.body.innerHTML = '<div id="sdk-container"></div>';
 		createAngieInstance( {
-			containerId: 'angie-sidebar-container',
-			instanceId: 'sidebar-1',
+			containerId: 'sdk-container',
+			instanceId: ( sdk as unknown as { instanceId: string } ).instanceId,
 			layout: 'sidebar',
 		} );
 
 		expect( sdk.setDisplayMode( DISPLAY_MODE_FULL_SCREEN ) ).toBe( true );
+		expect( document.getElementById( 'sdk-container' )?.classList.contains( ANGIE_SIDEBAR_FULLSCREEN_CLASS ) ).toBe( true );
 		expect( document.documentElement.classList.contains( ANGIE_DISPLAY_FULLSCREEN_CLASS ) ).toBe( true );
 		expect( sdk.setDisplayMode( DISPLAY_MODE_FULL_CONTAINER ) ).toBe( true );
 		expect( document.documentElement.classList.contains( ANGIE_DISPLAY_FULLSCREEN_CLASS ) ).toBe( false );

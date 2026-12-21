@@ -9,8 +9,10 @@ import {
 	DISPLAY_MODE_FULL_CONTAINER,
 	DISPLAY_MODE_FULL_SCREEN,
 	DISPLAY_MODE_SIDE_PANEL,
-	LAYOUT_FLOATING_CHAT,
 	type AngieDisplayMode,
+	isAngieDisplayMode,
+	LAYOUT_FLOATING_CHAT,
+	normalizeContentMaxWidth,
 } from './config';
 
 export const ANGIE_DISPLAY_FULLSCREEN_CLASS = 'angie-display-fullscreen';
@@ -18,35 +20,15 @@ export const ANGIE_SIDEBAR_FULLSCREEN_CLASS = 'angie-sidebar-fullscreen';
 
 const contentMaxWidthByInstance = new WeakMap<AppState, string>();
 
-export const isFullScreenDisplayMode = ( value: unknown ): value is typeof DISPLAY_MODE_FULL_SCREEN =>
-	value === DISPLAY_MODE_FULL_SCREEN;
-
-const isKnownDisplayMode = ( value: unknown ): value is AngieDisplayMode =>
-	value === DISPLAY_MODE_FULL_SCREEN
-	|| value === DISPLAY_MODE_FULL_CONTAINER
-	|| value === DISPLAY_MODE_SIDE_PANEL;
-
-export const contentMaxWidthCss = ( value: unknown ): string | undefined => {
-	if ( typeof value === 'number' && Number.isFinite( value ) && value >= 0 ) {
-		return `${ value }px`;
-	}
-
-	if ( typeof value === 'string' && value.trim() ) {
-		return value.trim();
-	}
-
-	return undefined;
-};
-
 export const rememberContentMaxWidth = ( instance: AppState, width: number | string | undefined ): void => {
-	const css = contentMaxWidthCss( width );
+	const normalized = normalizeContentMaxWidth( width );
 
-	if ( ! css ) {
+	if ( normalized === undefined ) {
 		contentMaxWidthByInstance.delete( instance );
 		return;
 	}
 
-	contentMaxWidthByInstance.set( instance, css );
+	contentMaxWidthByInstance.set( instance, typeof normalized === 'number' ? `${ normalized }px` : normalized );
 };
 
 const iframeOf = ( instance: AppState ): HTMLIFrameElement | null => {
@@ -167,7 +149,7 @@ const applySidePanelDisplay = ( instance: AppState ): boolean => {
 };
 
 export const setAngieDisplayMode = ( instance: AppState, displayMode: unknown ): boolean => {
-	if ( ! isKnownDisplayMode( displayMode ) ) {
+	if ( ! isAngieDisplayMode( displayMode ) ) {
 		return false;
 	}
 

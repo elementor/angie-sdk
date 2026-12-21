@@ -19,6 +19,23 @@ export type AngieDisplayMode =
 	| typeof DISPLAY_MODE_FULL_CONTAINER
 	| typeof DISPLAY_MODE_SIDE_PANEL;
 
+export const isAngieDisplayMode = ( value: unknown ): value is AngieDisplayMode =>
+	value === DISPLAY_MODE_FULL_SCREEN
+	|| value === DISPLAY_MODE_FULL_CONTAINER
+	|| value === DISPLAY_MODE_SIDE_PANEL;
+
+export const normalizeContentMaxWidth = ( value: unknown ): number | string | undefined => {
+	if ( typeof value === 'number' && Number.isFinite( value ) && value >= 0 ) {
+		return value;
+	}
+
+	if ( typeof value === 'string' && value.trim() ) {
+		return value.trim();
+	}
+
+	return undefined;
+};
+
 export type LoadSidebarV2ContainerStyleTheme = 'wordpress' | '';
 
 export type HostConfig = {
