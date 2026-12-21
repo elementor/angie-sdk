@@ -75,7 +75,6 @@ sdk.loadSidebarV2( {
 	container: {
 		// Default id angie-sidebar-container — matches SDK sidebar.css; override in demo-host.css
 		layout: LAYOUT_SIDEBAR,
-		contentMaxWidth: 992,
 		styleTheme: 'wordpress',
 		persistOpenState: true,
 		resizable: true,

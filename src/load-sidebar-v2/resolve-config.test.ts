@@ -90,25 +90,22 @@ describe( 'load-sidebar-v2/resolve-config', () => {
 			DEFAULT_ENV,
 		);
 		const fullContainer = resolveConfig(
-			{ container: { displayMode: DISPLAY_MODE_FULL_CONTAINER, contentMaxWidth: 992 } },
+			{ container: { displayMode: DISPLAY_MODE_FULL_CONTAINER } },
 			DEFAULT_ENV,
 		);
 		const sidePanel = resolveConfig(
-			{ container: { displayMode: DISPLAY_MODE_SIDE_PANEL, contentMaxWidth: ' 60rem ' } },
+			{ container: { displayMode: DISPLAY_MODE_SIDE_PANEL } },
 			DEFAULT_ENV,
 		);
 		const dropped = resolveConfig(
-			{ container: { displayMode: 'wide' as never, contentMaxWidth: -1 } },
+			{ container: { displayMode: 'wide' as never } },
 			DEFAULT_ENV,
 		);
 
 		expect( fullScreen.container.displayMode ).toBe( DISPLAY_MODE_FULL_SCREEN );
 		expect( fullContainer.container.displayMode ).toBe( DISPLAY_MODE_FULL_CONTAINER );
-		expect( fullContainer.container.contentMaxWidth ).toBe( 992 );
 		expect( sidePanel.container.displayMode ).toBe( DISPLAY_MODE_SIDE_PANEL );
-		expect( sidePanel.container.contentMaxWidth ).toBe( '60rem' );
 		expect( dropped.container.displayMode ).toBeUndefined();
-		expect( dropped.container.contentMaxWidth ).toBeUndefined();
 	} );
 
 	it( 'should apply container overrides', () => {

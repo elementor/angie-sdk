@@ -12,58 +12,10 @@ import {
 	type AngieDisplayMode,
 	isAngieDisplayMode,
 	LAYOUT_FLOATING_CHAT,
-	normalizeContentMaxWidth,
 } from './config';
 
 export const ANGIE_DISPLAY_FULLSCREEN_CLASS = 'angie-display-fullscreen';
 export const ANGIE_SIDEBAR_FULLSCREEN_CLASS = 'angie-sidebar-fullscreen';
-
-const contentMaxWidthByInstance = new WeakMap<AppState, string>();
-
-export const rememberContentMaxWidth = ( instance: AppState, width: number | string | undefined ): void => {
-	const normalized = normalizeContentMaxWidth( width );
-
-	if ( normalized === undefined ) {
-		contentMaxWidthByInstance.delete( instance );
-		return;
-	}
-
-	contentMaxWidthByInstance.set( instance, typeof normalized === 'number' ? `${ normalized }px` : normalized );
-};
-
-const iframeOf = ( instance: AppState ): HTMLIFrameElement | null => {
-	if ( instance.iframe instanceof HTMLIFrameElement ) {
-		return instance.iframe;
-	}
-
-	const found = document.getElementById( instance.iframeElementId );
-	return found instanceof HTMLIFrameElement ? found : null;
-};
-
-const applyIframeColumn = ( instance: AppState, displayMode: AngieDisplayMode ): void => {
-	const iframe = iframeOf( instance );
-
-	if ( ! iframe ) {
-		return;
-	}
-
-	if ( displayMode !== DISPLAY_MODE_FULL_CONTAINER ) {
-		iframe.style.maxWidth = '';
-		iframe.style.margin = '';
-		iframe.style.display = '';
-		return;
-	}
-
-	const maxWidth = contentMaxWidthByInstance.get( instance );
-
-	if ( ! maxWidth ) {
-		return;
-	}
-
-	iframe.style.maxWidth = maxWidth;
-	iframe.style.margin = '0 auto';
-	iframe.style.display = 'block';
-};
 
 const openSidebarShell = ( instance: AppState ): void => {
 	const toggle = instance.toggleSidebar;
@@ -117,7 +69,6 @@ export const applyFullScreenDisplay = ( instance: AppState ): boolean => {
 		return false;
 	}
 
-	applyIframeColumn( instance, DISPLAY_MODE_FULL_SCREEN );
 	postDisplayMode( instance, DISPLAY_MODE_FULL_SCREEN );
 	return true;
 };
@@ -130,7 +81,6 @@ const applyFullContainerDisplay = ( instance: AppState ): boolean => {
 	}
 
 	clearFullScreenChrome( container );
-	applyIframeColumn( instance, DISPLAY_MODE_FULL_CONTAINER );
 	postDisplayMode( instance, DISPLAY_MODE_FULL_CONTAINER );
 	return true;
 };
@@ -143,7 +93,6 @@ const applySidePanelDisplay = ( instance: AppState ): boolean => {
 	}
 
 	clearFullScreenChrome( container );
-	applyIframeColumn( instance, DISPLAY_MODE_SIDE_PANEL );
 	postDisplayMode( instance, DISPLAY_MODE_SIDE_PANEL );
 	return true;
 };
