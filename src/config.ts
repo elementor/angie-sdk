@@ -13,6 +13,7 @@ export type AppState = {
 	appId?: string;
 	layout: LoadSidebarV2Layout | '';
 	iframeElementId: string;
+	toggleSidebar?: ( force?: boolean, skipTransition?: boolean ) => void;
 };
 
 export const createDefaultAppState = (): AppState => ( {

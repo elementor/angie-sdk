@@ -95,6 +95,20 @@ export const bindAngieTriggerChannel = ( instance: AppState ): MessagePort | nul
 	return channel.port1;
 };
 
+export const postOnTriggerChannel = (
+	instance: AppState,
+	message: { type: string; payload: object; timestamp: number },
+): boolean => {
+	const port = triggerChannels.get( instance )?.port;
+
+	if ( ! port ) {
+		return false;
+	}
+
+	port.postMessage( message );
+	return true;
+};
+
 export const triggerAngieOnInstance = (
 	instance: AppState,
 	payload: AngieTriggerDelivery,

@@ -314,7 +314,9 @@ export function initAngieSidebar( options?: InitAngieSidebarOptions ): void {
 	const instance = options?.instance ?? appState;
 
 	if ( typeof window !== 'undefined' ) {
-		window.toggleAngieSidebar = createToggleSidebarFunction( options?.onToggle, instance );
+		const toggleSidebar = createToggleSidebarFunction( options?.onToggle, instance );
+		instance.toggleSidebar = toggleSidebar;
+		window.toggleAngieSidebar = toggleSidebar;
 		setupMessageListener( instance );
 	}
 }
