@@ -2,7 +2,6 @@ import type { AppState } from '../config';
 import { postOnTriggerChannel } from '../sdk';
 import { MessageEventType } from '../types';
 import {
-	CHAT_WIDGET_CONTAINER_CLASS,
 	CHAT_WIDGET_FULLSCREEN_CLASS,
 	CHAT_WIDGET_HIDDEN_CLASS,
 } from './chat-toggle/constants';
@@ -84,8 +83,8 @@ const applyIframeColumn = ( instance: AppState, displayMode: AngieDisplayMode ):
 	iframe.style.display = 'block';
 };
 
-const openSidebarShell = (): void => {
-	const toggle = window.toggleAngieSidebar;
+const openSidebarShell = ( instance: AppState ): void => {
+	const toggle = instance.toggleSidebar;
 
 	if ( typeof toggle === 'function' ) {
 		toggle( true, true );
@@ -102,8 +101,7 @@ const expandShell = ( instance: AppState ): boolean => {
 		return false;
 	}
 
-	const useFloatingShell = instance.layout === LAYOUT_FLOATING_CHAT
-		|| container.classList.contains( CHAT_WIDGET_CONTAINER_CLASS );
+	const useFloatingShell = instance.layout === LAYOUT_FLOATING_CHAT;
 
 	if ( useFloatingShell ) {
 		container.classList.remove( CHAT_WIDGET_HIDDEN_CLASS );
@@ -114,7 +112,7 @@ const expandShell = ( instance: AppState ): boolean => {
 
 	document.documentElement.classList.add( ANGIE_DISPLAY_FULLSCREEN_CLASS );
 	container.classList.add( ANGIE_SIDEBAR_FULLSCREEN_CLASS );
-	openSidebarShell();
+	openSidebarShell( instance );
 	return true;
 };
 

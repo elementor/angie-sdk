@@ -78,12 +78,12 @@ describe( 'load-sidebar-v2/display-mode', () => {
 
 	it( 'should use the host toggle when the sidebar shell provides one', () => {
 		const toggle = jest.fn();
-		window.toggleAngieSidebar = toggle;
 		const instance = createAngieInstance( {
 			containerId: 'angie-sidebar-container',
 			instanceId: 'sidebar-1',
 			layout: 'sidebar',
 		} );
+		instance.toggleSidebar = toggle;
 		document.body.innerHTML = '<div id="angie-sidebar-container"></div>';
 
 		setAngieDisplayMode( instance, DISPLAY_MODE_FULL_SCREEN );
