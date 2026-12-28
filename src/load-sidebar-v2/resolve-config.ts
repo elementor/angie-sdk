@@ -1,9 +1,11 @@
 import { DEFAULT_CONTAINER_ID, DEFAULTS } from './defaults';
 import type { Env } from './env';
 import {
+	isAngieDisplayMode,
 	LAYOUT_FLOATING_CHAT,
 	type LoadSidebarV2Layout,
 	type LoadSidebarV2Options,
+	normalizeContentMaxWidth,
 	type ResolvedConfigV2,
 } from './config';
 import { FLOATING_CHAT_PRESET_DEFAULTS } from './presets/floating-chat';
@@ -51,6 +53,8 @@ export const resolveConfig = ( options: LoadSidebarV2Options, env: Env ): Resolv
 		container: {
 			id: container.id?.trim() || DEFAULT_CONTAINER_ID,
 			layout,
+			displayMode: isAngieDisplayMode( container.displayMode ) ? container.displayMode : undefined,
+			contentMaxWidth: normalizeContentMaxWidth( container.contentMaxWidth ),
 			styleTheme: container.styleTheme ?? layoutDefaults.styleTheme,
 			create: container.create ?? layoutDefaults.create,
 			skipDefaultCss: container.skipDefaultCss ?? layoutDefaults.skipDefaultCss,

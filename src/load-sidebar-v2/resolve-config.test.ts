@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { LAYOUT_FLOATING_CHAT, LAYOUT_SIDEBAR } from './config';
+import { DISPLAY_MODE_FULL_CONTAINER, DISPLAY_MODE_FULL_SCREEN, DISPLAY_MODE_SIDE_PANEL, LAYOUT_FLOATING_CHAT, LAYOUT_SIDEBAR } from './config';
 import type { Env } from './env';
 import { resolveConfig, shouldBoot } from './resolve-config';
 
@@ -82,6 +82,33 @@ describe( 'load-sidebar-v2/resolve-config', () => {
 		expect( config.container.persistOpenState ).toBe( true );
 		expect( config.container.chatToggleButton.enabled ).toBe( false );
 		expect( config.widgetConfig ).toEqual( { closeButton: 'collapse' } );
+	} );
+
+	it( 'should keep full screen and the host content area, and drop any other display mode', () => {
+		const fullScreen = resolveConfig(
+			{ container: { displayMode: DISPLAY_MODE_FULL_SCREEN } },
+			DEFAULT_ENV,
+		);
+		const fullContainer = resolveConfig(
+			{ container: { displayMode: DISPLAY_MODE_FULL_CONTAINER, contentMaxWidth: 992 } },
+			DEFAULT_ENV,
+		);
+		const sidePanel = resolveConfig(
+			{ container: { displayMode: DISPLAY_MODE_SIDE_PANEL, contentMaxWidth: ' 60rem ' } },
+			DEFAULT_ENV,
+		);
+		const dropped = resolveConfig(
+			{ container: { displayMode: 'wide' as never, contentMaxWidth: -1 } },
+			DEFAULT_ENV,
+		);
+
+		expect( fullScreen.container.displayMode ).toBe( DISPLAY_MODE_FULL_SCREEN );
+		expect( fullContainer.container.displayMode ).toBe( DISPLAY_MODE_FULL_CONTAINER );
+		expect( fullContainer.container.contentMaxWidth ).toBe( 992 );
+		expect( sidePanel.container.displayMode ).toBe( DISPLAY_MODE_SIDE_PANEL );
+		expect( sidePanel.container.contentMaxWidth ).toBe( '60rem' );
+		expect( dropped.container.displayMode ).toBeUndefined();
+		expect( dropped.container.contentMaxWidth ).toBeUndefined();
 	} );
 
 	it( 'should apply container overrides', () => {

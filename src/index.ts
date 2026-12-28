@@ -1,7 +1,11 @@
 export { AngieMcpSdk, DEFAULT_CONTAINER_ID, type AngieMcpSdkOptions, type GenerationTypesConfig, type LocalServersConfig, type ModeSwitcherConfig, type ModelsConfig, type SignInScreenConfig, type WidgetConfig } from './angie-mcp-sdk';
 export {
+	DISPLAY_MODE_FULL_CONTAINER,
+	DISPLAY_MODE_FULL_SCREEN,
+	DISPLAY_MODE_SIDE_PANEL,
 	LAYOUT_FLOATING_CHAT,
 	LAYOUT_SIDEBAR,
+	type AngieDisplayMode,
 	type ExternalHeadersCallback,
 	type HostContextProvider,
 	type LoadSidebarV2Options,
