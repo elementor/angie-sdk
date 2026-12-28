@@ -30,7 +30,12 @@ export class ClientManager {
 
       channel.port1.onmessage = (event) => {
         clearTimeout(timeoutId);
-        resolve(event.data as ClientCreationResponse);
+        const response = event.data as ClientCreationResponse;
+        if (!response?.success) {
+          reject(new Error(response?.error || 'Client creation failed'));
+          return;
+        }
+        resolve(response);
       };
 
       const message = {

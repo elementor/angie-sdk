@@ -119,16 +119,12 @@ describe('ClientManager', () => {
         error: 'Client creation failed',
       });
 
+      const assertion = expect(promise).rejects.toThrow('Client creation failed');
+
       // Advance timers to trigger the response
       jest.runAllTimers();
 
-      const response = await promise;
-
-      // Assert
-      expect(response).toEqual({
-        success: false,
-        error: 'Client creation failed',
-      });
+      await assertion;
     });
 
     it('should timeout after 15 seconds if no response received', async () => {
@@ -190,15 +186,17 @@ describe('ClientManager', () => {
       simulateClientCreationResponse(mockPort2, { success: true, clientId: 'client_2' }, 5);
       simulateClientCreationResponse(mockPort3, { success: false, error: 'Failed' }, 15);
 
+      const failedCreation = expect(promise3).rejects.toThrow('Failed');
+
       // Advance time to trigger all responses (advance to the maximum delay)
       jest.advanceTimersByTime(15);
 
-      const [response1, response2, response3] = await Promise.all([promise1, promise2, promise3]);
+      const [response1, response2] = await Promise.all([promise1, promise2]);
+      await failedCreation;
 
       // Assert
       expect(response1).toEqual({ success: true, clientId: 'client_1' });
       expect(response2).toEqual({ success: true, clientId: 'client_2' });
-      expect(response3).toEqual({ success: false, error: 'Failed' });
     });
   });
 }); 
